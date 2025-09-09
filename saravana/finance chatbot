@@ -1,0 +1,38 @@
+from ibm_watsonx_ai.foundation_models import ModelInference
+from ibm_watsonx_ai import Credentials
+from sklearn.metrics.pairwise import cosine_similarity
+import numpy as np
+
+# Authentication (replace with your IBM Cloud creds)
+creds = Credentials(
+    url="https://us-south.ml.cloud.ibm.com",
+    api_key="YOUR_IBM_API_KEY"
+)
+
+# Load Granite embedding model
+embedding_model = ModelInference(
+    model_id="ibm-granite-embedding-300m",
+    credentials=creds,
+    params={"task": "embed"}
+)
+
+# Query + documents
+query = "Which planet is known as the Red Planet?"
+documents = [
+    "Venus is often called Earth's twin because of its similar size and proximity.",
+    "Mars, known for its reddish appearance, is often referred to as the Red Planet.",
+    "Jupiter, the largest planet in our solar system, has a prominent red spot.",
+    "Saturn, famous for its rings, is sometimes mistaken for the Red Planet."
+]
+
+# Encode query and documents (use input= instead of prompt=)
+query_emb = embedding_model.generate(input=query)["results"][0]["embedding"]
+doc_embs = [embedding_model.generate(input=doc)["results"][0]["embedding"] for doc in documents]
+
+print("Query embedding length:", len(query_emb))
+print("No. of document embeddings:", len(doc_embs))
+print("Each document embedding length:", len(doc_embs[0]))
+
+# Compute cosine similarity
+similarities = cosine_similarity([query_emb], doc_embs)
+print("Similarity scores:", similarities)
